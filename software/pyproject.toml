@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chronorep"
+version = "0.1.0"
+description = "Calibrate paired descendant counts and sister-culture agreement in single-cell lineage tracing"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    {name = "Kuanghao Wang"},
+    {name = "Hong Shi"},
+]
+keywords = ["single-cell", "lineage tracing", "calibration", "Dirichlet-multinomial", "sister cultures"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.23", "scipy>=1.9"]
+
+[project.urls]
+Homepage = "https://github.com/shayuanxukuang/chronorep"
+Repository = "https://github.com/shayuanxukuang/chronorep"
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+replay = ["pandas>=2", "pyarrow>=12"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+chronorep = ["event_kernel.rs"]

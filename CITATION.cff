@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use ChronoRep."
+title: "ChronoRep"
+type: software
+authors:
+  - family-names: Wang
+    given-names: Kuanghao
+    affiliation: Institute of Primate Translational Medicine, Kunming University of Science and Technology
+  - family-names: Shi
+    given-names: Hong
+    affiliation: Institute of Primate Translational Medicine, Kunming University of Science and Technology
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/shayuanxukuang/chronorep"
+keywords:
+  - single-cell lineage tracing
+  - calibration
+  - sister cultures
+  - paired counts

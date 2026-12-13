@@ -1,0 +1,99 @@
+{
+  "wheel": "chronorep-0.1.0-py3-none-any.whl",
+  "sha256": "e047263f3a158af3a6e5bfe0dec04fbc2c7e421bbe4ee13a67791025682b51bd",
+  "source_matches_wheel_and_install": true,
+  "environment": {
+    "python": "3.13.3",
+    "platform": "Windows",
+    "machine": "AMD64",
+    "numpy": "2.2.5",
+    "scipy": "1.15.2",
+    "pandas": "2.3.1",
+    "pyarrow": "21.0.0",
+    "pytest": "9.1.1",
+    "rustc": "rustc 1.92.0 (ded5c06cf 2025-12-08)"
+  },
+  "original": {
+    "predict_half.py": "83104baab646de432b55103bcf4944848122550bb18debbaf031cc0aaccbc8a7",
+    "adapt.py": "dcef10a92535b104b4939b894f11395a3e9920654b48233d2e905eb754b04531",
+    "event_kernel.py": "ab30ffca48540e796beeaa0776614ef24dc76382c8f79e72c10f45299644ae9c",
+    "event_kernel.rs": "f690f06d68a9d8c170f29a0a86ec339cb423bead867d16fffa309428b6570e1c",
+    "data/records.csv": "a968f4defac3b858f773920566a7c0231e9fb5ca5c87628ff3f5ac85f5b0b03c",
+    "tables/calibration.csv": "ecec4a22d96044044d42509ecb475b5cc1421b353934f9aa275fcc8cd061e82f",
+    "tables/predictions.parquet": "17967c1e75c599ad9992fb8ad3077320c743667d3c24d9094b04a62d2af7d1bf"
+  },
+  "demo": "Synthetic two-well example\nShrinkage 0.00   concentration 59.802   w 0.5\nMean class probabilities [[0.44621141 0.55378859]\n [0.34652288 0.65347712]]\nProbability of matching unique leaders [0.34374297 0.32811428]\nExpected corrected difference [0.00812826 0.00744861]\nPaired NLL [2.33856457 1.25911609]",
+  "tests": ".....                                                                    [100%]\n5 passed in 1.12s",
+  "replay": [
+    {
+      "m": 8,
+      "seed": 2026121300,
+      "rows": 1462,
+      "fits": 60,
+      "shallow": 1296,
+      "max_numpy_shallow_error": 3.3306690738754696e-16,
+      "nonzero_shrink": 25,
+      "max_abs_error": {
+        "alpha": 0.0,
+        "w": 0.0,
+        "p": 0.0,
+        "blocks": 0.0,
+        "prob_j": 0.0,
+        "expected_d": 0.0,
+        "nll": 0.0
+      }
+    },
+    {
+      "m": 16,
+      "seed": 2026121300,
+      "rows": 1462,
+      "fits": 60,
+      "shallow": 1296,
+      "max_numpy_shallow_error": 4.440892098500626e-16,
+      "nonzero_shrink": 28,
+      "max_abs_error": {
+        "alpha": 0.0,
+        "w": 0.0,
+        "p": 0.0,
+        "blocks": 0.0,
+        "prob_j": 0.0,
+        "expected_d": 0.0,
+        "nll": 0.0
+      }
+    },
+    {
+      "m": 32,
+      "seed": 2026121300,
+      "rows": 1424,
+      "fits": 55,
+      "shallow": 1280,
+      "max_numpy_shallow_error": 3.3306690738754696e-16,
+      "nonzero_shrink": 20,
+      "max_abs_error": {
+        "alpha": 0.0,
+        "w": 0.0,
+        "p": 0.0,
+        "blocks": 0.0,
+        "prob_j": 0.0,
+        "expected_d": 0.0,
+        "nll": 0.0
+      }
+    }
+  ],
+  "tested_inputs": {
+    "data/records.csv": "a968f4defac3b858f773920566a7c0231e9fb5ca5c87628ff3f5ac85f5b0b03c",
+    "tables/calibration.csv": "ecec4a22d96044044d42509ecb475b5cc1421b353934f9aa275fcc8cd061e82f",
+    "tables/predictions.parquet": "bc460c9bbbb22b41a65db93743431600304a1fd3eb19f28fed1d96bcf7511534"
+  },
+  "license": {
+    "spdx": "MIT",
+    "sha256": "a5b5911d40046f10d3bbb1469a5d45e60ebb490056d74b62ec745e9ab5909fc7",
+    "identical_in_project_software_sdist_wheel_install": true
+  },
+  "build": {
+    "setuptools": "84.2.1",
+    "wheel": "0.48.0",
+    "build": "1.6.1",
+    "source_date_epoch": 1797120000
+  }
+}
