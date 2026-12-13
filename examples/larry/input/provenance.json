@@ -1,0 +1,22 @@
+{
+  "study": "GSE140802",
+  "job": "LARRY_LSK_prefixed_4_transfer_-1",
+  "calibration_seed": 2026121300,
+  "fold": 0,
+  "source_families": 186,
+  "calibration_families": 16,
+  "test_families": 24,
+  "source_origins": [
+    "LK_original_d",
+    "LK_prefixed"
+  ],
+  "target_origin": "LSK_prefixed",
+  "day": 4,
+  "archive_sha256": {
+    "data/records.csv": "a968f4defac3b858f773920566a7c0231e9fb5ca5c87628ff3f5ac85f5b0b03c",
+    "tables/calibration.csv": "ecec4a22d96044044d42509ecb475b5cc1421b353934f9aa275fcc8cd061e82f",
+    "tables/predictions.parquet": "bc460c9bbbb22b41a65db93743431600304a1fd3eb19f28fed1d96bcf7511534",
+    "biology/data/larry/target.npz": "1bcd1810e1d287f4f65e7eb68db4c5851ad380b08a10ef8f9bc2927a32782ea7",
+    "biology/data/larry/meta.csv": "61406f3dbadea9ccc0c0cb4e07905375cf4171c48332eda1383bb8d8bf3227f1"
+  }
+}

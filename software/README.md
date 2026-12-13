@@ -1,5 +1,7 @@
 # ChronoRep
 
+For a real-data walkthrough see the [LARRY example](https://github.com/shayuanxukuang/chronorep/tree/benchmark-20261213/examples/larry) with 16 calibration and 24 test families. The [analysis release](https://github.com/shayuanxukuang/chronorep/releases/tag/benchmark-20261213) includes the complete benchmark, fold assignments and verification commands. The package provides the conditional half-mixture predictor. The analysis scripts also evaluate regularized weights and screening before capture.
+
 ChronoRep calibrates frozen class probabilities for two descendant count
 vectors given **both observed endpoint totals**. It implements the
 fixed half mixture with a cross-validated mean correction. It accepts

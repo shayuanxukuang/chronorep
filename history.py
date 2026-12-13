@@ -208,174 +208,95 @@ def check(t):
     eq(t["transfer_top20"].retained, 0.2)
 
 
-INK, TEAL, ORANGE = "#182F46", "#007F79", "#BF562F"
-MUTED, GRID = "#486277", "#DDE4E9"
-MARKERS = [(TEAL, "o"), (ORANGE, "s"), (INK, "D")]
-plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 8.4, "axes.labelcolor": INK,
-    "xtick.color": MUTED, "ytick.color": INK, "text.color": INK,
-    "pdf.fonttype": 42, "axes.unicode_minus": True,
-})
-
-
-def panel(fig, index, title, legend, labels, limits, ticks, xlabel, pad=0.86):
-    """Two-by-two layout in physical units to give panels common baselines."""
-    col, row = index % 2, index // 2
-    x = 0.035 + col * 3.56
-    top = 5.53 - row * 2.82
-    fig.text(x / 7, top / 5.62, chr(65 + index), color=TEAL, va="top", size=11, weight="bold")
-    fig.text((x + .23) / 7, top / 5.62, title, size=9.8, weight="bold", va="top")
-    if legend:
-        handles = [Line2D([], [], linestyle="", marker=m, color=c, markersize=4.5,
-                          label=label) for (c, m), label in zip(MARKERS, legend)]
-        fig.legend(handles=handles, loc="upper left", ncol=len(handles), frameon=False,
-                   bbox_to_anchor=(x / 7, (top - .24) / 5.62), borderaxespad=0,
-                   borderpad=0, handletextpad=.27, handlelength=1, columnspacing=1.1,
-                   fontsize=8.25)
-    ax = fig.add_axes([(x + pad) / 7, (top - 2.17) / 5.62, (3.28 - pad) / 7, 1.675 / 5.62])
-    if not labels:
-        return ax
-    ax.set_yticks(np.arange(len(labels)), labels, fontsize=8.35)
-    ax.set_ylim(len(labels) - .50, -.50)
-    ax.set_xticks(ticks)
-    ax.set_xlim(*limits)
-    ax.tick_params(axis="both", length=0, pad=4)
-    ax.tick_params(axis="x", labelsize=8.1)
-    ax.spines[["left", "right", "top"]].set_visible(False)
-    ax.spines["bottom"].set_color(GRID)
-    ax.grid(axis="x", color=GRID, lw=.6)
-    for y in np.arange(.5, len(labels) - .5):
-        ax.axhline(y, color=GRID, lw=.55, zorder=-1)
-    ax.set_axisbelow(True)
-    ax.axvline(0, color="#768A9B", lw=.85, zorder=0)
-    ax.set_xlabel(xlabel, labelpad=4, fontsize=8.6)
-    return ax
-
-
-def point(ax, j, y, value, lo=None, hi=None):
-    color, marker = MARKERS[j]
-    if lo is not None:
-        assert ax.get_xlim()[0] <= lo <= hi <= ax.get_xlim()[1], (lo, hi)
-        ax.plot([lo, hi], [y, y], color=color, lw=1.35, solid_capstyle="round", zorder=2)
-    ax.plot(value, y, color=color, marker=marker, ms=5.2, mew=.55, mec="white", zorder=3)
-
-
-def save(fig, number):
-    name = FIGURES / f"fig{number}"
-    fig.savefig(name.with_suffix(".pdf"), metadata={"CreationDate": None})
-    fig.savefig(name.with_suffix(".png"), dpi=300)
+def figure1(t):
+    """Supplementary Fig. S1. All contrasts and their intervals are frozen."""
+    import journal_style as js
+    from matplotlib.colors import LinearSegmentedColormap, Normalize
+    js.setup()
+    fig=plt.figure(figsize=(7.1,4.53))
+    axes=[fig.add_axes(b) for b in [(.09,.609,.365,.313),(.585,.609,.385,.313),
+                                      (.09,.119,.365,.313),(.632,.119,.256,.313)]]
+    for x,y,s in [(.008,.967,'a'),(.509,.967,'b'),(.008,.477,'c'),(.509,.477,'d')]:
+        fig.text(x,y,s,weight='bold',size=10,ha='left',va='center',color='black')
+    def setup(ax, labels, ylim, ticks, ylabel):
+        ax.set(xlim=(-.5,2.5),ylim=ylim,yticks=ticks,ylabel=ylabel)
+        ax.set_xticks(range(3),labels)
+        ax.axhline(0,lw=.6,ls=(0,(4,3)),c='#666666',zorder=0)
+    def estimate(ax,x,j,delta,lo,hi,bar=False):
+        y,low,high=-delta,-hi,-lo
+        color=[js.BLUE,js.RED][j]
+        assert ax.get_ylim()[0] <= low <= y <= high <= ax.get_ylim()[1]
+        if bar:
+            ax.bar(x,y,.305,facecolor=color if j==0 else 'white',hatch=None if j==0 else '////',
+                   edgecolor=color,lw=.8,zorder=1)
+        ax.errorbar(x,y,yerr=[[y-low],[high-y]],fmt='none' if bar else ['o','s'][j],
+                    capsize=2.1,capthick=.8,elinewidth=.85,color='black' if bar else color,
+                    markersize=4.2,markerfacecolor=color if j==0 else 'white',zorder=3)
+    def legend(ax,labels,bars=False):
+        if bars:
+            handles=[Rectangle((0,0),1,1,edgecolor=js.BLUE,facecolor=js.BLUE),
+                     Rectangle((0,0),1,1,edgecolor=js.RED,facecolor='white',hatch='////')]
+        else:
+            handles=[Line2D([],[],ls='none',marker=m,color=c,ms=4.2,
+                            markerfacecolor=c if i==0 else 'white')
+                     for i,(m,c) in enumerate([('o',js.BLUE),('s',js.RED)])]
+        ax.legend(handles,labels,ncol=2,loc='lower center',bbox_to_anchor=(.50,1.046),
+                  borderaxespad=0,borderpad=0,handlelength=1.18)
+    a,b,c,d=axes
+    setup(a,STUDIES,(-.056,.224),np.arange(-.05,.201,.05),'Reduction in composition MSE')
+    for i,study in enumerate(STUDIES):
+        for j,mode in enumerate(('cv','transfer')):
+            if study=='CellTag' and j==1: continue
+            r=one(t['rna_differences'],study=study,mode=mode,metric='mse')
+            estimate(a,i+((j-.5)*.345 if i else 0),j,r.delta,r.lo,r.hi,True)
+    legend(a,['Family held out','Source held out'],True)
+    setup(b,['LARRY\nshort','LARRY\nlong','CellTag'],(-.055,.244),
+          np.arange(-.05,.21,.05),'Reduction in energy score')
+    for i,(study,scope) in enumerate([('larry','short'),('larry','long'),('lsk','all')]):
+        for j,ref in enumerate(['ridge','mean_mlp']):
+            r=one(t['energy_differences'],study=study,scope=scope,b=ref)
+            estimate(b,i+(j-.5)*.25,j,r.delta,r.low,r.high)
+    legend(b,['vs ridge','vs nonlinear mean'])
+    setup(c,['RNA only\n(n = 251)','ATAC only\n(n = 73)','Paired\n(n = 34)'],
+          (-.146,.47),np.arange(-.1,.41,.1),'Reduction in program MSE')
+    for i,(scen,ridge) in enumerate(zip(SCENARIOS,RIDGES)):
+        for j,ref in enumerate(['branch_prior',ridge]):
+            r=one(t['deployment_differences'],scenario=scen,reference=ref)
+            estimate(c,i+(j-.5)*.25,j,r.program_MSE_difference,
+                     r.program_difference_low,r.program_difference_high)
+    legend(c,['vs branch mean','vs ridge'])
+    keys=['secondary_granule','interferon_alpha','cytosolic_ribosome','e2f_cell_cycle','oxidative_phosphorylation']
+    data=np.full((5,3),np.nan)
+    for i,key in enumerate(keys):
+        for j,scen in enumerate(SCENARIOS):
+            r=one(t['program_differences'],program=key,scenario=scen)
+            data[i,j]=-r.MSE_difference
+            if r.difference_low*r.difference_high>0:
+                d.scatter(j+.5,i+.5,s=24,marker='*',facecolor='black',edgecolor='black',lw=.32,zorder=3)
+    # A light, continuous two-sided scale keeps the black interval marks legible.
+    cm=LinearSegmentedColormap.from_list('mse',[(0,'#edb582'),(.125,'white'),(1,'#408abe')])
+    norm=Normalize(-.1,.7)
+    mesh=d.pcolormesh(data,norm=norm,cmap=cm,linewidth=.42,edgecolors='white')
+    d.set_xlim(0,3); d.set_ylim(5,0)
+    d.set_xticks(np.arange(3)+.5,['RNA','ATAC','Paired'])
+    d.set_yticks(np.arange(5)+.5,['Granules','IFN-α','Ribosome','E2F / cycle','OXPHOS'])
+    d.spines[['right','top']].set_visible(True)
+    cax=fig.add_axes([.907,.119,.014,.313])
+    cb=fig.colorbar(mesh,cax=cax,ticks=[-.1,0,.2,.4,.6])
+    cb.ax.tick_params(labelsize=6.9,length=2.4)
+    d.text(.5,1.057,'MSE reduction vs branch mean',transform=d.transAxes,fontsize=7.4,ha='center',va='bottom')
+    js.save(fig,FIGURES/'fig1')
     plt.close(fig)
 
 
-def figure1(t):
-    fig = plt.figure(figsize=(7, 5.62))
-    ax = panel(fig, 0, "Sister composition from early RNA", ["Family held out", "Source held out"],
-               STUDIES, (-.055, .29), [-.05, 0, .05, .10, .15, .20],
-               "Squared error reduction vs population", pad=.72)
-    for i, study in enumerate(STUDIES):
-        for j, mode in enumerate(["cv", "transfer"]):
-            if study == "CellTag" and mode == "transfer":
-                continue
-            r = one(t["rna_differences"], metric="mse", study=study, mode=mode)
-            base = one(t["rna"], study=study, mode=mode, model="PS").mse
-            y = i + (0 if i == 0 else (-.17 if j == 0 else .17))
-            point(ax, j, y, -r.delta, -r.hi, -r.lo)
-            text = f"{-100*r.delta/base:+.1f}%".replace("-", "−")
-            ax.text(.29, y, text, va="center", ha="right", size=8.1, color=MARKERS[j][0])
-
-    ax = panel(fig, 1, "Descendant RNA distributions", ["vs ridge", "vs nonlinear mean"],
-               ["LARRY\nshort", "LARRY\nlong", "CellTag"], (-.055, .24),
-               [-.05, 0, .05, .10, .15, .20], "Energy score reduction with particles", pad=.72)
-    for i, (study, scope) in enumerate([("larry", "short"), ("larry", "long"), ("lsk", "all")]):
-        for j, ref in enumerate(["ridge", "mean_mlp"]):
-            r = one(t["energy_differences"], study=study, scope=scope, b=ref)
-            point(ax, j, i + (-.17 if j == 0 else .17), -r.delta, -r.high, -r.low)
-
-    ax = panel(fig, 2, "CellTag under observed inputs", ["vs branch prior", "vs ridge"],
-               ["RNA only\n251 families", "ATAC only\n73 families", "Paired assays\n34 families"],
-               (-.155, .49), [-.1, 0, .1, .2, .3, .4], "Reduction in five-program MSE", pad=1.06)
-    for i, (scen, ridge) in enumerate(zip(SCENARIOS, RIDGES)):
-        for j, ref in enumerate(["branch_prior", ridge]):
-            r = one(t["deployment_differences"], scenario=scen, reference=ref)
-            point(ax, j, i + (-.17 if j == 0 else .17), -r.program_MSE_difference,
-                  -r.program_difference_high, -r.program_difference_low)
-
-    ax = panel(fig, 3, "CellTag by descendant program", [], [], None, None, None, pad=.01)
-    ax.axis("off")
-    ax.set_xlim(-2.2, 3)
-    ax.set_ylim(5.1, -.08)
-    for j, name in enumerate(["RNA", "ATAC", "Paired"]):
-        ax.text(j + .5, -.36, name, weight="bold", ha="center", va="center", size=8.35)
-    for i, (key, name) in enumerate([
-        ("secondary_granule", "Granules"), ("interferon_alpha", "IFN-α"),
-        ("cytosolic_ribosome", "Ribosome"), ("e2f_cell_cycle", "E2F / cell cycle"),
-        ("oxidative_phosphorylation", "OXPHOS"),
-    ]):
-        ax.text(-2.19, i+.5, name, va="center", ha="left")
-        for j, scenario in enumerate(SCENARIOS):
-            r = one(t["program_differences"], program=key, scenario=scenario)
-            value = -r.MSE_difference
-            fill = matplotlib.colors.to_rgb(TEAL if value >= 0 else ORANGE)
-            intensity = min(.91, .10 + abs(value) / .70)
-            color = [1 - intensity*(1-f) for f in fill]
-            ax.add_patch(Rectangle((j, i), 1, 1, color=color, ec="white", lw=1.4))
-            label = f"{value:+.2f}".replace("-", "−")
-            if r.difference_low * r.difference_high > 0:
-                label += "*"
-            ax.text(j+.5, i+.5, label, ha="center", va="center", size=8.35,
-                    color="white" if intensity > .7 else INK, weight="bold" if "*" in label else "normal")
-    ax.text(-2.19, 5.65, "MSE reduction vs branch prior", va="center", size=8.6)
-    ax.text(-2.19, 6.31, "* Family interval excludes zero", va="center", size=8.1, color=MUTED)
-    save(fig, 1)
-
-
-def figure2(t):
-    fig = plt.figure(figsize=(7, 5.62))
-    def nlabels(counts):
-        return [f"{s}\n(n = {n})" for s, n in zip(STUDIES, counts)]
-    pair = t["pairs"].set_index("study").loc[STUDIES]
-    ax = panel(fig, 0, "Sister pairing and count likelihood", ["True pair", "Matched mismatch"],
-               nlabels(pair.eligible_families), (-1.57, .72), [-1.5, -1, -.5, 0, .5],
-               "NLL reduction with sharing (nats)")
-    for i, study in enumerate(STUDIES):
-        x = pair.loc[study]
-        ax.plot([x.exact_size_wrong, x.exact_size_true], [i, i], color="#A7B4BE", lw=1.2)
-        for j, v in enumerate([x.exact_size_true, x.exact_size_wrong]):
-            point(ax, j, i, v)
-            tx = np.sign(v) * max(abs(v), .24)
-            ax.text(tx, i-.17, f"{v:+.2f}".replace("-", "−"), ha="center", va="bottom",
-                    color=MARKERS[j][0], size=7.9)
-
-    diff = t["disagreement"].query("minimum == 2").set_index("study").loc[STUDIES]
-    ax = panel(fig, 1, "Divergence at ≥2 cells per well", ["Fine", "Fine adjusted", "Coarse adjusted"],
-               nlabels(diff.families), (-.038, .33), [0, .1, .2, .3], "Corrected squared distance, D")
-    for i, study in enumerate(STUDIES):
-        r = diff.loc[study]
-        for j, name in enumerate(["fine_D", "fine_residual", "coarse_residual"]):
-            point(ax, j, i + (j-1)*.245, r[name], r[name+"_lo"], r[name+"_hi"])
-
-    deep = t["deep_gaps"].query("term == 'J'").set_index("study").loc[STUDIES]
-    ax = panel(fig, 2, "Calibration at ≥5 cells per well", ["Unique (U)", "Same (S | U)", "Joint (J)"],
-               nlabels(deep.families), (-22, 40), [-20, -10, 0, 10, 20, 30, 40],
-               "Predicted − observed (percentage points)")
-    for i, study in enumerate(STUDIES):
-        for j, term in enumerate(["U", "S_given_U", "J"]):
-            r = one(t["deep_gaps"], study=study, term=term)
-            point(ax, j, i + (j-1)*.245, r.gap*100, r.lo*100, r.hi*100)
-
-    ax = panel(fig, 3, "Joint event at all depths", ["vs independent", "vs population", "vs depth"],
-               nlabels(t["cohorts"].set_index("study").loc[STUDIES].families), (-.023, .145),
-               [0, .04, .08, .12], "Brier reduction with shared RNA model")
-    for i, study in enumerate(STUDIES):
-        for j, contrast in enumerate(["ES-EI", "ES-PS", "ES-D"]):
-            r = one(t["rna_differences"], study=study, mode="cv", metric="brier", contrast=contrast)
-            point(ax, j, i + (j-1)*.245, -r.delta, -r.hi, -r.lo)
-    save(fig, 2)
-
+def figure2():
+    from pair_plot import main
+    main()
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=Path, help="Regenerate historical evidence tables from the original runs")
+    parser.add_argument('--supplement-only',action='store_true',help='Only redraw Supplementary Fig. S1')
     args = parser.parse_args()
     TABLES.mkdir(exist_ok=True)
     FIGURES.mkdir(exist_ok=True)
@@ -385,4 +306,4 @@ if __name__ == "__main__":
     check(tables)
     print("Passed historical checks for cohort membership totals, contrast arithmetic, pairing, D and event gaps.")
     figure1(tables)
-    figure2(tables)
+    if not args.supplement_only: figure2()

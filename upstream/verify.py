@@ -119,7 +119,7 @@ def verify():
            'records.parquet','tables.py','plot.py','methods.tex','results.tex','verify.py','README.md']
     files+=[k.name for k in U.iterdir() if k.is_file() and k.name not in files+['verification.json'] and k.suffix in ['.py','.csv','.json','.md','.parquet']]
     files+=['inputs/'+p.name for p in (U/'inputs').glob('*.json')]
-    files=sorted(set(files))
+    files=sorted(f for f in set(files) if f not in ('methods.tex','results.tex') or (U/f).is_file())
     audit=dict(rows=len(d),cell_map_rows=len(cell),cell_map_families=cell.family.nunique(),mlp_converged=len(diag),family_units=len(d[['study','family']].drop_duplicates()),
                checks='passed',sha256={f:sha(U/f) for f in files})
     (U/'verification.json').write_text(json.dumps(audit,indent=2))

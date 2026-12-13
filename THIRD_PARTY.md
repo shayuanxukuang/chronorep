@@ -1,0 +1,19 @@
+# Data credits and license boundaries
+
+The root and software LICENSE files cover original software and associated software documentation. The MIT license does not relicense source datasets, author annotations, third-party repository content or cited publications. Reusers should consult the terms and citation requests of the source repositories. The article and this index identify the underlying studies.
+
+## Culture studies
+
+- Weinreb and colleagues, [GSE140802](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE140802) and the [LARRY in vitro distribution](https://github.com/AllonKleinLab/paper-data/tree/master/Lineage_tracing_on_transcriptional_landscapes_links_state_to_fate_during_differentiation). Family-level summaries and linked cells appear in biology/data/larry and precapture. The transfer directory contains derived training, test and diagnostic panels.
+- Jindal and colleagues, [CellTag-multi GSE216521](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE216521), [RNA GSE216606](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE216606), [ATAC GSE216506](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE216506) and [clone tables](https://github.com/morris-lab/CellTag-multi-2023/tree/main/clone_tables). The biology and precapture inputs contain derived feature panels, subgroup and count summaries.
+- Daniel Fernández-Pérez and Alejo Rodriguez-Fraticelli (2024), [Pre-existing stem cell heterogeneity dictates clonal responses to acquisition of cancer driver mutations, version 1](https://doi.org/10.5281/zenodo.14261508), released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See also Singh and colleagues, [GSE266232](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE266232). Our STRACK inputs, including biology/data/strack and precapture, were filtered, transformed and aggregated into early expression profiles, annotations and paired counts. Analysis outputs include model predictions and summary scores. No endorsement is implied.
+
+## Recipient study
+
+Rodriguez-Fraticelli and colleagues, [GSE134242](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE134242), [paper](https://doi.org/10.1038/s41586-020-2503-6) and [T1/T2 indexes and code](https://github.com/AllonKleinLab/StemCellTransplantationModel/tree/caa89ae41c173378b124991f8439220531910bbf). The 19 original compressed count and metadata files in invivo/tmp/raw have checksums and source URLs in invivo/data. We matched cells within each library, reconstructed complete codes from the authors’ filtered records and computed paired counts, early family means and separate RNA-proxy labels. See invivo/identity, invivo/data and transfer for transformations. The original filtered read archive is linked rather than redistributed.
+
+## Additional metadata and reproducibility
+
+The external directory documents a separate eligibility review of public data, including GSE326529. It includes public sample-level data and barcode indexes. See external/README.md for sources. GEO contact information was removed from textual extracts where present. The source URLs and the observations used in the analysis are unchanged. Absolute paths pointing into a private working session in upstream logs and manifests were shortened. The release checksums cover the archived forms. Previously frozen hashes in historical records still describe the original inputs. No third-party analysis environments are bundled.
+
+For NCBI material see the [NCBI policies](https://www.ncbi.nlm.nih.gov/home/about/policies/). Accessions and journal citations for the four main studies appear in the manuscript. See REPRODUCE.md for the module-by-module replay procedure.

@@ -1,46 +1,147 @@
-"""Rebuild the four descriptive panels from the family-weighted tables."""
+"""Render family-weighted pair rates and count outcomes from the archived tables."""
 from pathlib import Path
-import pandas as pd
+import sys
 import numpy as np
+import pandas as pd
 from matplotlib import pyplot as plt
-p=Path(__file__).resolve().parent
-def read(name): return pd.read_csv(p/(name+".csv"))
-ink="#182F46"; green="#007F79"; ochre="#BF562F"; blue="#42689B"
-plt.rcParams.update({"font.size":8,"text.color":ink,"axes.labelcolor":ink,"xtick.color":ink,"ytick.color":ink,
-    "pdf.fonttype":42,"axes.spines.top":False,"axes.spines.right":False,"axes.spines.left":False,"axes.edgecolor":"#B8CBD0"})
-fig=plt.figure(figsize=(6.55,4.3))
-axes=[fig.add_axes(v) for v in [[.24,.555,.305,.335],[.645,.555,.332,.335],[.157,.13,.31,.255],[.66,.13,.316,.255]]]
-for a,lab,x,y in zip(axes,["A   Discordant leaders","B   Contribution to distance","C   STRACK background","D   Early transcript entropy"],[.012,.575,.012,.535],[.953,.953,.439,.439]):
-    fig.text(x,y,lab,weight="bold",fontsize=9.4)
-    a.tick_params(length=0,pad=3,labelsize=7.2)
-    a.set_axisbelow(True)
-    a.grid(axis="x",color="#E2E9EF",linewidth=.65)
-    a.axvline(0,c="#91A4B3",lw=.8,zorder=0)
-def plot(a,y,r,cols,col,scale=1):
-    m,l,h=[scale*r[k] for k in cols]
-    a.plot([l,h],[y,y],lw=1.6,c=col,solid_capstyle="round")
-    a.scatter([m],[y],s=24,color=col,edgecolor="white",linewidth=.5,zorder=3)
-pairs=read("pairs").query("scope=='overall' and minimum==2")
-pick=[("CellTag","Mono","Unk_3","Mono / Unk 3"),("CellTag","Mono","Neutro","Mono / Neutro"),
-      ("LARRY","Neutrophil","Monocyte","Mono / Neutro"),("LARRY","Undifferentiated","Monocyte","Undiff. / Mono"),
-      ("STRACK","HSC","MPP","HSC / MPP"),("STRACK","MPP","Mk","MPP / Mk")]
-ys=[5.5,4.5,3.25,2.25,1,0]
-for i,((st,l,r,name),y) in enumerate(zip(pick,ys)):
-    row=pairs[(pairs.study==st)&(((pairs.left==l)&(pairs.right==r))|((pairs.left==r)&(pairs.right==l)))].iloc[0]
-    col=[green,blue,ochre][i//2]
-    plot(axes[0],y,row,["pair_rate","rate_lo","rate_hi"],col,100)
-    plot(axes[1],y,row,["signed_D","D_lo","D_hi"],col)
-    if i%2==0:axes[0].text(-.775,y-.5,st,ha="left",va="center",transform=axes[0].get_yaxis_transform(),rotation=90,color=col,weight="bold",fontsize=6.65)
-for k,a in enumerate(axes[:2]):
-    a.set_ylim(-.6,6.1)
-    a.set_yticks(ys,[s[-1] for s in pick] if k==0 else [""]*6)
-    for y in [1.62,3.87]: a.axhline(y,lw=.6,color="#D8E5E6",zorder=0)
-axes[0].set(xlim=(-.5,25),xticks=[0,5,10,15,20,25],xlabel="Among unique pairs (%)")
-axes[1].set(xlim=(-.05,.122),xticks=[-.04,0,.04,.08,.12],xlabel=r"Signed term in $D$")
-t=read("summary").query("scope=='condition' and minimum==2")
-for i,s in enumerate(["WT","Dnmt3a","Npm1c"]):plot(axes[2],2-i,t[t.group==s].iloc[0],["D","D_lo","D_hi"],ochre)
-axes[2].set(yticks=[2,1,0],yticklabels=["WT","Dnmt3a","Npm1c"],ylim=(-.52,2.52),xlim=(-.07,.29),xticks=[0,.1,.2],xlabel=r"Mean $D$ at ≥2 cells per well")
-e=read("association").query("feature=='entropy' and minimum==5")
-for i,(_,s) in enumerate(e.iterrows()):plot(axes[3],2-i,s,["difference","lo","hi"],[green,blue,ochre][i],1000)
-axes[3].set(yticks=[2,1,0],yticklabels=e.study,ylim=(-.52,2.52),xlim=(-8,15),xticks=[-5,0,5,10,15],xlabel=r"Discordant − concordant ($10^{-3}$)")
-for ext in ["pdf","png"]:fig.savefig(p/f"fig_bio.{ext}",dpi=210,bbox_inches="tight",pad_inches=.045)
+from matplotlib import colors
+from matplotlib.patches import Rectangle
+
+P = Path(__file__).resolve().parent
+sys.path.insert(0, str(P.parent))
+import journal_style as js
+
+STUDIES = ["CellTag", "LARRY", "STRACK"]
+COLORS = [js.GRAY, js.BLUE, js.RED]
+SHAPES = ["o", "s", "^"]
+EXAMPLES = [
+    ("CellTag", "Mono", "Unk_3"), ("CellTag", "Mono", "Neutro"),
+    ("LARRY", "Monocyte", "Neutrophil"), ("LARRY", "Undifferentiated", "Monocyte"),
+    ("STRACK", "HSC", "MPP"), ("STRACK", "MPP", "Mk"),
+]
+SHORT = {"Undifferentiated":"Undiff.", "Neutrophil":"Neutro", "Monocyte":"Mono",
+         "Basophil":"Baso", "Baso/Eos/Mast":"B/E/M", "Erythroid":"Ery", "Lymphoid":"Lym",
+         "Ccr7_DC":"Ccr7 DC", "Unk_1":"Unk 1", "Unk_2":"Unk 2", "Unk_3":"Unk 3"}
+
+
+def label(x):
+    return SHORT.get(x, x)
+
+
+def read(name):
+    return pd.read_csv(P / (name + ".csv"))
+
+
+def pairs_and_terms():
+    h = read("pairs").query("minimum==2 and scope=='overall'").copy()
+    totals = read("summary").query("minimum==2 and scope=='overall'").set_index("study")
+    labels = pd.read_csv(P.parent / "tables/history_labels.csv")
+    out = []
+    rows = []
+    for st in STUDIES:
+        order = labels.loc[labels.study == st, "fine"].tolist()
+        q = h[h.study == st]
+        ref = totals.loc[st]
+        assert len(q) == len(order)*(len(order)-1)//2
+        assert q.discordant.sum() == ref.discordant_records
+        np.testing.assert_allclose(q.pair_rate.sum(), ref.discord)
+        np.testing.assert_allclose(q.signed_D.sum(), ref.D)
+        # The i,j cell combines either possible orientation of the two leaders.
+        a = np.full((len(order)-1,len(order)-1), np.nan)
+        for row in q.itertuples():
+            i, j = sorted([order.index(row.left), order.index(row.right)])
+            assert i<j and np.isnan(a[j-1,i])
+            a[j-1,i] = 100*row.pair_rate
+            rows.append(dict(study=st, x=order[i], y=order[j], records_with_U=ref.unique_records,
+                             families_with_U=ref.unique_families,
+                             discordant_records=row.discordant, family_weighted_percent=a[j-1,i]))
+        assert np.isfinite(a).sum() == len(q)
+        out.append((order,a,ref))
+    assert len(rows) == 174
+    pd.DataFrame(rows).to_csv(P.parent / "tables/fig3a_matrix.csv", index=False)
+    return out, h
+
+
+def main():
+    js.setup()
+    matrix, pair = pairs_and_terms()
+    fig=plt.figure(figsize=(7.1,5.25))
+    axes=[fig.add_axes([x,.627,.239,.323]) for x in [.085,.421,.755]]
+    js.panel(axes[0],"a",x=-.34,y=1.038)
+    # The first class has no lower-triangle row; the last has no column.
+    # Lighter nonzero percentages remain visible with square-root intensity.
+    cmap=colors.LinearSegmentedColormap.from_list("pair",["#e8edf1","#96c8e2",js.BLUE,"#00365a"])
+    norm=colors.PowerNorm(.5,vmin=0,vmax=16)
+    for ax,st,(order,vals,tot) in zip(axes,STUDIES,matrix):
+        n=len(order)-1
+        mesh=ax.pcolormesh(vals, cmap=cmap, norm=norm, edgecolors="white", lw=.38)
+        ax.set(xlim=(0,n),ylim=(n,0),xticks=np.arange(n)+.5,yticks=np.arange(n)+.5)
+        ax.set_xticklabels([label(k) for k in order[:-1]], rotation=60, ha="right",
+                           va="top", rotation_mode="anchor")
+        ax.set_yticklabels([label(k) for k in order[1:]])
+        ax.tick_params(labelsize=6.35, length=2.1, pad=1.6, width=.55)
+        ax.set_title(f"{st}  (n = {int(tot.unique_records)})", pad=5.5)
+        for s,l,r in EXAMPLES:
+            if s!=st:continue
+            i,j=sorted([order.index(l),order.index(r)])
+            ax.add_patch(Rectangle((i,j-1),1,1,fill=False,ec=js.BLACK,lw=.72))
+    cax=fig.add_axes([.354,.489,.35,.018])
+    bar=fig.colorbar(mesh,cax=cax,orientation="horizontal",ticks=[0,1,4,9,16])
+    bar.outline.set_linewidth(.55)
+    cax.tick_params(pad=1.5,labelsize=6.85,length=2.5)
+    bar.set_label("Leader pair among records with two unique leaders (%)",fontsize=7.4,labelpad=1.5)
+    b=fig.add_axes([.238,.088,.616,.263])
+    js.panel(b,"b",x=-.37,y=1.065)
+    sf=plt.figure(figsize=(6.5,2.23))
+    c=sf.add_axes([.09,.135,.39,.75])
+    d=sf.add_axes([.614,.135,.37,.75])
+    for ax,lab in [(c,"a"),(d,"b")]:
+        js.panel(ax,lab,x=-.222,y=1.046)
+    b.axvline(0,color="#666666",ls=(0,(3,3)),lw=.65,zorder=0)
+    ys=[5.75,4.75,3.375,2.375,1,0]
+    for i,((st,l,r),y) in enumerate(zip(EXAMPLES,ys)):
+        row=pair[(pair.study==st)&(((pair.left==l)&(pair.right==r))|
+                                   ((pair.right==l)&(pair.left==r)))].iloc[0]
+        x=row.signed_D
+        b.errorbar(x,y,xerr=[[x-row.D_lo],[row.D_hi-x]],fmt=SHAPES[i//2],ms=3.7,
+                   color=COLORS[i//2],mew=.8,capsize=2.15,lw=.9)
+        if i%2==0:
+            b.text(-.29,y-.5,st,transform=b.get_yaxis_transform(),rotation=90,
+                   fontsize=6.5,ha='center',va='center')
+    b.set(yticks=ys,yticklabels=[label(l)+" / "+label(r) for st,l,r in EXAMPLES],
+          ylim=(-.6,6.4),xlim=(-.05,.121),xticks=[-.04,0,.04,.08,.12],xlabel="Signed term in $D$")
+    b.tick_params(labelsize=6.95)
+    for ax in [c,d]:
+        ax.axhline(0,color="#666666",lw=.65,ls=(0,(3,3)),zorder=0)
+    cond=read("summary").query("minimum==2 and scope=='condition'").set_index("group")
+    raw=read("records").query("study=='STRACK' and minimum>=2")
+    rng=np.random.default_rng(3314)  # horizontal jitter only
+    assert len(raw)==314
+    for i,name in enumerate(["WT","Dnmt3a","Npm1c"]):
+        row=cond.loc[name]
+        g=raw[raw.condition==name]
+        assert g.family.is_unique and len(g)==row.families
+        np.testing.assert_allclose(g.D.mean(),row.D,atol=1e-12)
+        c.scatter(i+rng.uniform(-.32,.32,len(g)),g.D,s=5.4,c=js.RED,lw=0,alpha=.33)
+        c.errorbar(i,row.D,yerr=[[row.D-row.D_lo],[row.D_hi-row.D]],fmt="D",ms=3.6,
+                   mew=.8,lw=.95,capsize=2.4,color=js.BLACK,zorder=4)
+    c.set(xlim=(-.50,2.50),xticks=range(3),xticklabels=["WT","Dnmt3a","Npm1c"],
+          yticks=[-1,0,1,2],ylim=(-1.14,2.17),ylabel="Corrected distance, $D$")
+    c.tick_params(axis='x',labelsize=6.95)
+    for tick in c.get_xticklabels()[1:]:tick.set_fontstyle('italic')
+    ent=read("association").query("minimum==5 and feature=='entropy'").set_index("study")
+    for i,st in enumerate(STUDIES):
+        t=ent.loc[st]
+        d.errorbar(i,t.difference*1000,yerr=[[(t.difference-t.lo)*1000],[(t.hi-t.difference)*1000]],
+                   color=COLORS[i],fmt=SHAPES[i],ms=3.9,lw=.9,capsize=2.4,mew=.8)
+    d.set(xticks=range(3),xticklabels=STUDIES,xlim=(-.47,2.47),ylim=(-8,15),
+          yticks=[-5,0,5,10,15],ylabel="Entropy difference (×$10^{-3}$)")
+    d.tick_params(axis="x",labelsize=6.95)
+    js.save(fig, P / "fig_bio")
+    js.save(sf, P / "fig_explore")
+    plt.close(sf)
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    main()

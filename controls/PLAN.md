@@ -1,0 +1,7 @@
+# Matched source calibration controls
+
+This is a follow-up analysis specified after inspection of the original benchmark. There is no independent registration. We use the archived LARRY and STRACK transfer rows and target RNA inner products, without changing source predictions, eligible records, folds, strata, original seeds, penalties, or evaluation rules.
+
+* For each of Local-pop and Offset-RNA, retain its fitted target mean and the local concentration estimated by marginal likelihood on cross-predictions. Replace its fitted mixing weight with 0.5. Compare Shrink-half against these two fixed-weight alternatives, and compare each alternative to its own estimated-weight counterpart.
+* Holding the ratio-corrected mean and target concentration identical to Mean-half-T, compare the original unrestricted fitted weight, 0.5, and the conditional mean using a Beta(2,2) prior and the product of the cross-predicted calibration likelihood terms. This last calculation is conditional on estimated inputs. The comparisons do not tune the prior or select a rule on test folds.
+* Assess joint NLL first. Report composition error and J Brier alongside. Lower values favor the first arm in a signed difference. Compare within each study, weighting sources equally after family averaging. Report 10 paired draws for each of 8, 16 and 32 families per stratum and the matched 300 new calibration and family-resampling draws at 16. Use the 32-eligible subset for a common-support check. No new-donor performance claim is supported.

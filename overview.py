@@ -1,60 +1,95 @@
-"""Analytical schematic and count example. Each displayed mark is specified here."""
+"""Figure 1. Illustrative counts and design, drawn as vector primitives."""
 from pathlib import Path
-from matplotlib import pyplot as plt
-from matplotlib.patches import FancyArrowPatch, Rectangle, Circle, FancyBboxPatch
-import numpy as np
-plt.rcParams.update({"pdf.fonttype":42,"font.size":8,"mathtext.fontset":"dejavusans"})
-fig=plt.figure(figsize=(6.55,4.42))
-ax=fig.add_axes([0,0,1,1],xlim=(0,655),ylim=(0,442))
-ax.axis("off")
-ink="#182F46";green="#007F79";blue="#41688A";ochre="#BE552D";border="#CAD9E0"; muted="#486277"
-def txt(x,y,s,size=8,c=ink,b=False,ha='left'):
- ax.text(x,y,s,ha=ha,va='center',weight="bold" if b else "normal",color=c,fontsize=size)
-def box(x,y,w,h,c="#F0F5F7",e="none",r=5):
- ax.add_patch(FancyBboxPatch((x,y),w,h,boxstyle=f"round,pad=0,rounding_size={r}",edgecolor=e,facecolor=c,lw=.65))
-def arrow(x,y,x1,y1,c=muted):
- ax.add_patch(FancyArrowPatch((x,y),(x1,y1),arrowstyle="-|>",mutation_scale=8,lw=.9,color=c,shrinkA=0,shrinkB=0))
-def cell(x,y,c):
- ax.add_patch(Circle((x,y),6.1,facecolor=c,edgecolor='white',lw=.7))
- ax.add_patch(Circle((x+1,y+.8),2,facecolor='white',alpha=.6))
-def bar(x,y,r,width=60):
- for u,v,c in [(0,r,green),(r,1-r,ochre)]:ax.add_patch(Rectangle((x+width*u,y),width*v,9,facecolor=c))
-def title(i,y,s):
- txt(4,y,i,10,green,True);txt(26,y,s,9.8,ink,True)
-title("A",427,"One early family, two sister cultures")
-box(3,310,127,91)
-txt(66,385,"Early RNA",8,ink,True,"center")
-for x,y in [(49,358),(65,363),(81,357),(65,348)]:cell(x,y,blue)
-txt(66,324,r"Predict mean $p_i$",7.6,muted,False,"center")
-for y,z,n in [(375,"Well 1",3),(332,"Well 2",2)]:
- arrow(133,355,180,y)
- txt(190,y,z,7.7,ink,True)
- box(242,y-14,105,28,"#F8FBFC",border,14)
- for j in range(5):cell(261+16.5*j,y,[green,ochre][j>=n])
- txt(362,y,"(%s, %s)"%(n,5-n),8.2,ink,True)
-txt(292,401,"Two observed classes",7.1,muted,False,"center")
-box(435,310,216,91,"#E8F5F1")
-txt(450,382,r"Average fractions  $(0.5,\,0.5)$",8.1,ink,True)
-txt(450,357,r"Two unique leaders   $U=1$",8)
-txt(450,334,r"Same unique leader   $J=0$",8)
-title("B",281,"Identical marginal predictions, different joint distributions")
-for x,head,q in [(4,"Separate compositions",False),(335,"Shared composition",True)]:
- box(x,165,316,95,"#F2F6F9" if not q else "#E8F5F1")
- txt(x+12,244,head,8.1,ink,True)
- txt(x+301,244,r"$w$" if q else r"$1-w$",9,green,True,"right")
- txt(x+14,201,r"$\alpha p_i$",10,ink)
- for j,y in enumerate([216,185]):
-  z=201 if q else y
-  if j==0 or not q:
-   arrow(x+52,201,x+96,z)
-   bar(x+104,z-4.5,.67 if j==0 else .38,70)
-  arrow(x+182,z,x+223,y)
-  txt(x+234,y,r"$a,\ n_1$" if j==0 else r"$b,\ n_2$",8.5)
-txt(327.5,149,r"One mixture choice per pair    $\Pr(a,b\mid p_i,n_1,n_2)=(1-w)P_I+wP_S$",8,muted,False,"center")
-title("C",118,"Transfer to a held-out source")
-for x,w,c,l,txt1,txt2 in [(4,171,"#F2F6F9","Source families","Train on early RNA","Freeze predictions"),
-  (205,202,"#E8F5F1","Target calibration","16 families per stratum",r"Adjust $p_i$, fit $\alpha$, fix or fit $w$"),
-  (437,214,"#F9F1EA","Other target families","Score counts and agreement","Keep each family in one fold")]:
- box(x,17,w,79,c);txt(x+11,80,l,8,ink,True);txt(x+11,56,txt1,7.6);txt(x+11,35,txt2,7.6)
-for x in [179,411]:arrow(x,56,x+21,56)
-for ext in ['pdf','png']:fig.savefig(Path(__file__).resolve().parent/'figures'/('design.'+ext),dpi=240)
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle, Circle, Polygon, FancyArrowPatch
+import journal_style as js
+
+def main():
+    js.setup()
+    # Coordinates are in typographic points at single-page text width.
+    W,H=508,288
+    fig=plt.figure(figsize=(W/72,H/72))
+    ax=fig.add_axes([0,0,1,1],xlim=(0,W),ylim=(H,0))
+    ax.axis('off')
+    def label(x,y,s,size=8,ha='center',bold=False):
+        ax.text(x,y,s,color='black',fontsize=size,weight='bold' if bold else 'normal',
+                va='center',ha=ha)
+    def line(x1,y1,x2,y2,width=.65):
+        ax.plot([x1,x2],[y1,y2],lw=width,color='black',solid_capstyle='butt')
+    def arrow(x1,y1,x2,y2):
+        ax.add_patch(FancyArrowPatch((x1,y1),(x2,y2),arrowstyle='-|>',
+                     mutation_scale=7,color="black",lw=.7,shrinkA=0,shrinkB=0))
+    def box(x,y,w,h):
+        ax.add_patch(Rectangle((x,y),w,h,facecolor='none',edgecolor='black',lw=.65))
+    def mark(x,y,k):
+        if k==0:
+            ax.add_patch(Circle((x,y),3.5,facecolor=js.BLUE,edgecolor='black',lw=.4))
+        else:
+            ax.add_patch(Polygon([(x,y-4),(x-4,y+3.15),(x+4,y+3.15)],
+                         facecolor=js.RED,edgecolor='black',lw=.4))
+    def comp(x,y,v,w=57):
+        for left,width,color in [(x,w*v,js.BLUE),(x+w*v,w*(1-v),js.RED)]:
+            ax.add_patch(Rectangle((left,y-4.5),width,9,facecolor=color,edgecolor='none'))
+        box(x,y-4.5,w,9)
+        line(x+w*v,y-4.5,x+w*v,y+4.5)
+    for y,s in [(7,'a'),(103,'b'),(214,'c')]:label(1,y,s,10,'left',True)
+    label(57,9,'Early family')
+    for x,y in [(42,44),(54,35),(57,51),(69,42)]:
+        ax.add_patch(Circle((x,y),6,facecolor='white',edgecolor='black',lw=.65))
+        for j,t in enumerate([.4,1.2,.6]):line(x+j*2-2,y-2.7,x+j*2-2,y+2.7,t)
+    label(57,76,'RNA → mean '+r'$p_i$')
+    line(82,43,104,43)
+    line(104,28,104,58)
+    for row,y in enumerate([28,58]):
+        a,b=(3,2) if row==0 else (2,3)
+        arrow(104,y,123,y)
+        label(142,y,'Well '+str(row+1))
+        box(165,y-9,76,18)
+        for j in range(5):mark(176.5+13.2*j,y,int(j>=a))
+        arrow(247,y,267,y)
+        label(297,y,(r'$a$' if row==0 else r'$b$')+f' = ({a}, {b})')
+        mark(359,y,row)
+    label(203,9,'Captured cells')
+    label(297,9,'Counts')
+    label(359,9,'Leader')
+    mark(161,77,0)
+    label(170,77,'Class 1',7.5,'left')
+    mark(213,77,1)
+    label(222,77,'Class 2',7.5,'left')
+    line(388,18,388,67)
+    label(399,24,'Mean = (0.5, 0.5)',8,'left')
+    label(399,43,r'Unique leaders  $U = 1$',8,'left')
+    label(399,62,r'Same leader  $J = 0$',8,'left')
+    # Separate draws have the same marginal law as the shared draw.
+    for base,shared in [(20,False),(273,True)]:
+        label(base+113,103,('Shared composition  '+r'$(w)$') if shared else
+              ('Independent compositions  '+r'$(1-w)$'),8.4)
+        label(base+30,144,r'Dirichlet$(\alpha\,p_i)$',8)
+        if shared:
+            arrow(base+63,144,base+88,144)
+            comp(base+94,144,.64)
+        for j,y in enumerate([129,159]):
+            if not shared:
+                arrow(base+63,144,base+88,y)
+                comp(base+94,y,[.64,.37][j])
+            arrow(base+156,144 if shared else y,base+183,y)
+            label(base+206,y,r'$a,\ n_1$' if not j else r'$b,\ n_2$',8.4)
+    label(254,186,r'$P(a,b\mid p_i,n_1,n_2)=(1-w)\,P_I+w\,P_S$',9)
+    # A common target bracket makes the calibration/test distinction explicit.
+    for x0,x1,s in [(21,151,'Source'),(194,502,'Held-out target')]:
+        line(x0,226,x1,226)
+        for z in [x0,x1]:line(z,226,z,231)
+        label((x0+x1)/2,215,s,8.4)
+    for x,w,s,t in [(21,130,'Training families','Fit the RNA predictor'),
+                    (194,139,'16 calibration families',r'Adjust $p_i$ and fit $\alpha$'),
+                    (373,129,'Test families','Score counts and agreement')]:
+        box(x,237,w,38)
+        label(x+w/2,248,s,8.2)
+        label(x+w/2,264,t,7.5)
+    arrow(154,256,190,256)
+    arrow(336,256,369,256)
+    js.save(fig,Path(__file__).resolve().parent/'figures'/'design')
+    plt.close(fig)
+if __name__=='__main__':main()

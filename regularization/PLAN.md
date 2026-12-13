@@ -1,0 +1,5 @@
+# Conditional weight sensitivity
+
+This is a follow-up to the completed simulation, after seeing its boundary losses. The original plan and primary results stay intact. For every depth at concentration 1, include the published high-sharing example (w = 0.9) and a neutral comparison (w = 0.5). Also include both study-shaped designs. Use all 1,200 original trials, 256 independent test pairs and the original nested budgets 8, 16, 32, 64 and 128. These are synthetic outcomes, including the two designs that reuse predictions and depth distributions.
+
+Keep means and marginal concentration common to all predictions. Use a single Beta(2,2) prior without tuning. Compare the posterior predictive, conditional maximum likelihood and fixed half on paired mean test NLL. Report conditional slices at the fitted upper boundary as descriptive diagnostics only. Validate original trial replay and posterior integration independently. The analysis makes no claim of a universal optimum or of independent confirmation.
